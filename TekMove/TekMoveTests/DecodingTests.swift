@@ -1,0 +1,31 @@
+import Foundation
+import Testing
+
+@testable import TekMove
+
+@MainActor
+struct DecodingTests {
+    @Test func decodesAUniversityFromTheAPI() throws {
+        let university = try JSONDecoder.api().decode(University.self, from: Data(Fixtures.universityJSON.utf8))
+        #expect(university.name == "Universidade de São Paulo")
+        #expect(university.continent == .southAmerica)
+        #expect(university.requiredEnglishLevelType == .toeic)
+        #expect(university.fees == nil)
+        #expect(university.photos?.first?.license == "CC BY-SA 4.0")
+        #expect(university.sources?.first?.fields == [.identity, .costOfLiving])
+        #expect(university.periodStart == Date(timeIntervalSince1970: 1_819_756_800))
+    }
+
+    @Test func survivesAnEncodeDecodeRoundTripForTheCache() throws {
+        let university = try JSONDecoder.api().decode(University.self, from: Data(Fixtures.universityJSON.utf8))
+        let data = try JSONEncoder.api().encode(university)
+        #expect(try JSONDecoder.api().decode(University.self, from: data) == university)
+    }
+
+    @Test func rejectsAnUnknownContinent() {
+        let json = Fixtures.universityJSON.replacingOccurrences(of: "SOUTH_AMERICA", with: "ANTARCTICA")
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder.api().decode(University.self, from: Data(json.utf8))
+        }
+    }
+}
