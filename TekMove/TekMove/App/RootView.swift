@@ -2,9 +2,11 @@ import SwiftUI
 
 enum AppTab: Hashable {
     case destinations
+    case account
 }
 
 struct RootView: View {
+    @Environment(SessionStore.self) private var session
     @State private var selection = AppTab.destinations
 
     var body: some View {
@@ -12,10 +14,14 @@ struct RootView: View {
             Tab("Destinations", systemImage: "globe.europe.africa", value: AppTab.destinations) {
                 CatalogView()
             }
+            Tab("Mon espace", systemImage: "person.crop.circle", value: AppTab.account) {
+                AccountView()
+            }
         }
         .tint(Palette.primary)
         .font(AppFont.body)
         .foregroundStyle(Palette.text)
         .preferredColorScheme(.light)
+        .task { await session.restore() }
     }
 }
