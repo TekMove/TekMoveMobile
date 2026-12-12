@@ -1,0 +1,80 @@
+name: CI mobile
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROJECT: TekMove/TekMove.xcodeproj
+  SCHEME: TekMove
+  DESTINATION: platform=iOS Simulator,name=iPhone 17 Pro,OS=latest
+
+jobs:
+  lint-and-test:
+    name: Lint et tests
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Version de Xcode
+        run: xcodebuild -version
+
+      - name: Lint
+        run: xcrun swift-format lint --strict -r TekMove/TekMove TekMove/TekMoveTests TekMove/TekMoveUITests
+
+      - name: Tests de logique et d'interface
+        run: >
+          xcodebuild test
+          -project "$PROJECT"
+          -scheme "$SCHEME"
+          -destination "$DESTINATION"
+          -resultBundlePath TestResults.xcresult
+          -retry-tests-on-failure
+          -test-iterations 2
+          CODE_SIGNING_ALLOWED=NO
+
+      - name: Rapport de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests
+          path: TestResults.xcresult
+          if-no-files-found: ignore
+          retention-days: 14
+
+  simulator-build:
+    name: Build simulateur
+    needs: lint-and-test
+    if: github.event_name == 'push'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build Release pour le simulateur
+        run: >
+          xcodebuild build
+          -project "$PROJECT"
+          -scheme "$SCHEME"
+          -configuration Release
+          -sdk iphonesimulator
+          -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO
+
+      - name: Archive de l'app
+        run: ditto -c -k --keepParent build/Build/Products/Release-iphonesimulator/TekMove.app TekMove-simulateur.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TekMove-simulateur
+          path: TekMove-simulateur.zip
+          retention-days: 30

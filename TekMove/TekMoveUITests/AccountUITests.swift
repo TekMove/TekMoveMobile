@@ -9,7 +9,7 @@ final class AccountUITests: XCTestCase {
     func testLoginFormExplainsEachMissingField() {
         let app = UITestLaunch.app()
         app.launch()
-        app.tabBars.buttons["Mon espace"].tap()
+        app.openTab("Mon espace")
         let submit = app.buttons["login.submit"]
         XCTAssertTrue(submit.waitForExistence(timeout: 20))
         submit.tap()
@@ -21,7 +21,7 @@ final class AccountUITests: XCTestCase {
     func testLoginReportsAnUnreachableServer() {
         let app = UITestLaunch.app()
         app.launch()
-        app.tabBars.buttons["Mon espace"].tap()
+        app.openTab("Mon espace")
         let email = app.textFields["login.email"]
         XCTAssertTrue(email.waitForExistence(timeout: 20))
         email.tap()
@@ -37,7 +37,7 @@ final class AccountUITests: XCTestCase {
     func testLoginScreenPassesTheAccessibilityAudit() throws {
         let app = UITestLaunch.app()
         app.launch()
-        app.tabBars.buttons["Mon espace"].tap()
+        app.openTab("Mon espace")
         XCTAssertTrue(app.buttons["login.submit"].waitForExistence(timeout: 20))
         try auditCurrentScreen(of: app)
     }
@@ -48,7 +48,7 @@ final class AccountUITests: XCTestCase {
         let password = UITestLaunch.livePassword
         try XCTSkipIf(password.isEmpty, "Définissez TEKMOVE_UITEST_PASSWORD (mot de passe de student1).")
         app.launch()
-        app.tabBars.buttons["Mon espace"].tap()
+        app.openTab("Mon espace")
         let email = app.textFields["login.email"]
         XCTAssertTrue(email.waitForExistence(timeout: 30))
         email.tap()
