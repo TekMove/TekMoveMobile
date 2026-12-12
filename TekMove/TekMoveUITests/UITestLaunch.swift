@@ -23,3 +23,16 @@ enum UITestLaunch {
         return app(api: api)
     }
 }
+
+extension XCUIApplication {
+    @MainActor
+    func openTab(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
+        let tab = tabBars.buttons[label]
+        XCTAssertTrue(tab.waitForExistence(timeout: 20), file: file, line: line)
+        for _ in 0..<3 where !tab.isSelected {
+            tab.tap()
+            _ = tab.wait(for: \.isSelected, toEqual: true, timeout: 5)
+        }
+        XCTAssertTrue(tab.isSelected, "L’onglet « \(label) » n’a pas pu être ouvert.", file: file, line: line)
+    }
+}
