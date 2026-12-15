@@ -16,6 +16,21 @@ struct DecodingTests {
         #expect(university.periodStart == Date(timeIntervalSince1970: 1_819_756_800))
     }
 
+    @Test func decodesTheModulesAndSortsThemInFrenchOrder() throws {
+        let university = try JSONDecoder.api().decode(University.self, from: Data(Fixtures.universityJSON.utf8))
+        #expect(university.modules?.first?.credits == 6)
+        #expect(university.sortedModules.map(\.code) == ["MAC0460", "MAC0219"])
+        #expect(university.totalCredits == 11)
+    }
+
+    @Test func acceptsAUniversityWithoutModules() throws {
+        let json = Fixtures.universityJSON.replacingOccurrences(of: "\"modules\":", with: "\"ignoredModules\":")
+        let university = try JSONDecoder.api().decode(University.self, from: Data(json.utf8))
+        #expect(university.modules == nil)
+        #expect(university.sortedModules.isEmpty)
+        #expect(university.totalCredits == 0)
+    }
+
     @Test func survivesAnEncodeDecodeRoundTripForTheCache() throws {
         let university = try JSONDecoder.api().decode(University.self, from: Data(Fixtures.universityJSON.utf8))
         let data = try JSONEncoder.api().encode(university)
