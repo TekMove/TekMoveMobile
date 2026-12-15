@@ -31,6 +31,19 @@ nonisolated struct UniversityPhoto: Codable, Hashable, Identifiable, Sendable {
     let credit: String?
 }
 
+nonisolated struct UniversityModule: Codable, Hashable, Identifiable, Sendable {
+    let id: String
+    let name: String
+    let code: String
+    let description: String
+    let credits: Int
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, code, description
+        case credits = "ECTS"
+    }
+}
+
 nonisolated struct UniversitySource: Codable, Hashable, Sendable {
     let fields: [SourceField]
     let title: String
@@ -61,5 +74,6 @@ nonisolated struct University: Codable, Hashable, Identifiable, Sendable {
     let costTransport: Double?
     let totalMonthlyCost: Double?
     let photos: [UniversityPhoto]?
+    let modules: [UniversityModule]?
     let sources: [UniversitySource]?
 }

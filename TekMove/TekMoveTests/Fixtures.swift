@@ -38,6 +38,24 @@ enum Fixtures {
               "credit": "https://commons.wikimedia.org/wiki/File:USP.jpg"
             }
           ],
+          "modules": [
+            {
+              "id": "3f1c2a3e-3333-4c4d-9e8f-000000000001",
+              "name": "Sistemas distribuídos",
+              "code": "MAC0219",
+              "description": "Algorithmes et architectures des systèmes répartis.",
+              "ECTS": 6,
+              "universityId": "3f1c2a3e-1111-4c4d-9e8f-000000000001"
+            },
+            {
+              "id": "3f1c2a3e-3333-4c4d-9e8f-000000000002",
+              "name": "Aprendizado de máquina",
+              "code": "MAC0460",
+              "description": "Bases de l'apprentissage automatique.",
+              "ECTS": 5,
+              "universityId": "3f1c2a3e-1111-4c4d-9e8f-000000000001"
+            }
+          ],
           "sources": [
             {
               "fields": ["IDENTITY", "COST_OF_LIVING"],
@@ -83,6 +101,7 @@ enum Fixtures {
             costTransport: nil,
             totalMonthlyCost: monthlyCost,
             photos: nil,
+            modules: nil,
             sources: nil
         )
     }

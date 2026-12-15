@@ -20,7 +20,7 @@ jobs:
   lint-and-test:
     name: Lint et tests
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
 
@@ -68,7 +68,7 @@ jobs:
 
       - name: Rapport de tests
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: rapport-tests
           path: TestResults.xcresult
@@ -97,7 +97,7 @@ jobs:
       - name: Archive de l'app
         run: ditto -c -k --keepParent build/Build/Products/Release-iphonesimulator/TekMove.app TekMove-simulateur.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: TekMove-simulateur
           path: TekMove-simulateur.zip

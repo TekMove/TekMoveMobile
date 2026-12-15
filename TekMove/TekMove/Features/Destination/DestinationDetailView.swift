@@ -9,6 +9,7 @@ struct DestinationDetailView: View {
                 header
                 photos
                 presentation
+                modules
                 costOfLiving
                 conditions
                 practicalInfo
@@ -54,6 +55,23 @@ struct DestinationDetailView: View {
                 .foregroundStyle(Palette.text)
                 .fixedSize(horizontal: false, vertical: true)
             InfoRow(label: "Langue des cours pour les étudiants en échange", value: university.languageLabel)
+        }
+    }
+
+    @ViewBuilder
+    private var modules: some View {
+        let modules = university.sortedModules
+        if !modules.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionHeading(title: "Modules proposés", showsFictionBadge: true)
+                Text("Modules ouverts aux étudiants en échange, \(university.totalCredits) crédits ECTS au total.")
+                    .font(AppFont.subheadline)
+                    .foregroundStyle(Palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(modules) { module in
+                    ModuleCard(module: module)
+                }
+            }
         }
     }
 
@@ -204,5 +222,27 @@ struct PhotoCard: View {
                 .frame(minHeight: 44)
         }
         .accessibilityHint("Ouvre la page dans le navigateur.")
+    }
+}
+
+struct ModuleCard: View {
+    let module: UniversityModule
+
+    var body: some View {
+        Card {
+            Text(module.name)
+                .font(AppFont.headline)
+                .foregroundStyle(Palette.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text("Code \(module.code), \(module.credits) crédits ECTS")
+                .font(AppFont.subheadline)
+                .foregroundStyle(Palette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(module.description)
+                .font(AppFont.body)
+                .foregroundStyle(Palette.text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
