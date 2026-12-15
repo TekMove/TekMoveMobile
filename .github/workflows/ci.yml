@@ -15,7 +15,6 @@ concurrency:
 env:
   PROJECT: TekMove/TekMove.xcodeproj
   SCHEME: TekMove
-  DESTINATION: platform=iOS Simulator,name=iPhone 17 Pro,OS=latest
 
 jobs:
   lint-and-test:
@@ -30,6 +29,31 @@ jobs:
 
       - name: Lint
         run: xcrun swift-format lint --strict -r TekMove/TekMove TekMove/TekMoveTests TekMove/TekMoveUITests
+
+      - name: Choix du simulateur iPhone
+        run: |
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          echo "SDK du simulateur iOS : $sdk"
+          pick_iphone() {
+            xcrun simctl list devices available -j | jq -r --arg sdk "$sdk" '
+              ($sdk | split(".") | map(tonumber) | .[0:2]) as $max
+              | .devices | to_entries
+              | map(select(.key | test("SimRuntime\\.iOS-[0-9]+-[0-9]+$")))
+              | map({version: (.key | capture("iOS-(?<major>[0-9]+)-(?<minor>[0-9]+)$") | [(.major | tonumber), (.minor | tonumber)]), devices: .value})
+              | map(select(.version >= [26, 2] and .version <= $max))
+              | sort_by(.version) | reverse
+              | map(.devices[] | select(.name | startswith("iPhone")))
+              | first | .udid // empty'
+          }
+          udid=$(pick_iphone)
+          if [ -z "$udid" ]; then
+            echo "Aucun iPhone simulé en iOS 26.2 ou plus : installation du simulateur iOS."
+            xcodebuild -downloadPlatform iOS
+            runtime=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "iOS")] | last | .identifier')
+            udid=$(xcrun simctl create "iPhone CI" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$runtime")
+          fi
+          xcrun simctl list devices | grep "$udid"
+          echo "DESTINATION=id=$udid" >> "$GITHUB_ENV"
 
       - name: Tests de logique et d'interface
         run: >
