@@ -53,6 +53,15 @@ struct FormattingTests {
         #expect(photo.sourceURL.absoluteString == "https://commons.wikimedia.org/wiki/File:USP.jpg")
     }
 
+    @Test func asksForAResizedPhotoOnlyFromWikimediaCommons() throws {
+        let json = Fixtures.universityJSON.replacingOccurrences(
+            of: "https://commons.wikimedia.org/wiki/Special:FilePath/USP.jpg",
+            with: "https://images.example.org/campus.jpg?token=abc")
+        let university = try JSONDecoder.api().decode(University.self, from: Data(json.utf8))
+        let photo = try #require(university.photos?.first)
+        #expect(photo.displayURL.absoluteString == "https://images.example.org/campus.jpg?token=abc")
+    }
+
     @Test func labelsNativeAndCustomCriteria() {
         let gpa = Criterion(id: "1", name: "GPA", nativeKey: "GPA", dataType: .float)
         let project = Criterion(id: "2", name: "Projet personnel", nativeKey: nil, dataType: .boolean)

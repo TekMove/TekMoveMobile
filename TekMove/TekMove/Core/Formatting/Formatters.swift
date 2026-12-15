@@ -76,13 +76,22 @@ nonisolated extension University {
         guard let fees, fees > 0 else { return "Aucun" }
         return Formatters.euros(fees)
     }
+
+    var sortedModules: [UniversityModule] {
+        (modules ?? []).sorted { $0.name.compare($1.name, locale: Formatters.locale) == .orderedAscending }
+    }
+
+    var totalCredits: Int {
+        (modules ?? []).reduce(0) { $0 + $1.credits }
+    }
 }
 
 nonisolated extension UniversityPhoto {
     private static let thumbnailWidth = 960
 
     var displayURL: URL {
-        url.appending(queryItems: [URLQueryItem(name: "width", value: String(Self.thumbnailWidth))])
+        guard url.host() == "commons.wikimedia.org", url.path().hasPrefix("/wiki/Special:FilePath/") else { return url }
+        return url.appending(queryItems: [URLQueryItem(name: "width", value: String(Self.thumbnailWidth))])
     }
 
     var authorLabel: String { author ?? "Auteur inconnu" }
