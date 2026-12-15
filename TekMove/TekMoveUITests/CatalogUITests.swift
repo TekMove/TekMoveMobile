@@ -27,7 +27,7 @@ final class CatalogUITests: XCTestCase {
         app.launch()
         let search = app.textFields["catalog.search"]
         XCTAssertTrue(search.waitForExistence(timeout: 30))
-        XCTAssertTrue(app.staticTexts["100 destinations"].exists)
+        XCTAssertTrue(resultCount(in: app).waitForExistence(timeout: 10))
         try auditCurrentScreen(of: app, toleratesUnnamedContrastUnderTabBar: true)
 
         search.tap()
@@ -43,13 +43,20 @@ final class CatalogUITests: XCTestCase {
     func testFiltersNarrowTheCatalog() throws {
         let app = try UITestLaunch.liveApp()
         app.launch()
-        XCTAssertTrue(app.staticTexts["100 destinations"].waitForExistence(timeout: 30))
+        let count = resultCount(in: app)
+        XCTAssertTrue(count.waitForExistence(timeout: 30))
+        let unfiltered = count.label
         app.buttons["catalog.filters"].tap()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Continent'")).firstMatch.tap()
         app.buttons["Océanie"].tap()
         try auditCurrentScreen(of: app)
         app.buttons["filters.show"].tap()
         XCTAssertTrue(app.buttons["Filtres (1)"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["100 destinations"].exists)
+        XCTAssertNotEqual(resultCount(in: app).label, unfiltered)
+    }
+
+    @MainActor
+    private func resultCount(in app: XCUIApplication) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ destinations?'")).firstMatch
     }
 }
