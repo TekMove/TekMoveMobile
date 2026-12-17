@@ -3,6 +3,7 @@ import SwiftUI
 struct ProfileView: View {
     let user: SessionUser
     @Environment(SessionStore.self) private var session
+    @Environment(WishesStore.self) private var wishes
     @State private var profile: StudentProfile?
     @State private var error: APIError?
 
@@ -27,13 +28,41 @@ struct ProfileView: View {
                     dossier
                 }
 
-                Text(
-                    "Vos vœux et votre résultat sont consultables sur le site web. Ils arrivent bientôt dans l’application."
-                )
-                .font(AppFont.body)
-                .foregroundStyle(Palette.text)
+                VStack(alignment: .leading, spacing: 12) {
+                    SectionHeading(title: "Ma candidature")
+                    NavigationLink {
+                        WishesView()
+                    } label: {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Mes vœux")
+                                    .font(AppFont.headline)
+                                    .foregroundStyle(Palette.navy)
+                                Text("Classez 5 universités par ordre de préférence.")
+                                    .font(AppFont.subheadline)
+                                    .foregroundStyle(Palette.textSecondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "chevron.right")
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(Palette.textSecondary)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(16)
+                        .background(Palette.background, in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.borderDecorative, lineWidth: 1)
+                        )
+                        .contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("profile.wishes")
+                    Text("Votre résultat d’affectation est consultable sur le site web.")
+                        .font(AppFont.body)
+                        .foregroundStyle(Palette.text)
+                }
 
                 Button("Se déconnecter") {
+                    wishes.reset()
                     Task { await session.logout() }
                 }
                 .buttonStyle(.secondary)
