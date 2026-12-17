@@ -31,6 +31,15 @@ struct DecodingTests {
         #expect(university.totalCredits == 0)
     }
 
+    @Test func decodesTheStudentWishes() throws {
+        let response = try JSONDecoder.api().decode(MyWishes.self, from: Data(Fixtures.myWishesJSON.utf8))
+        #expect(!response.locked)
+        #expect(response.wishes.map(\.rank) == [2, 1])
+        let first = try #require(response.wishes.last)
+        #expect(first.university.requiredEnglishLevelScore == 785)
+        #expect(WishChoice(first.university).locationLabel.hasPrefix("São Paulo, "))
+    }
+
     @Test func survivesAnEncodeDecodeRoundTripForTheCache() throws {
         let university = try JSONDecoder.api().decode(University.self, from: Data(Fixtures.universityJSON.utf8))
         let data = try JSONEncoder.api().encode(university)

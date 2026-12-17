@@ -106,6 +106,61 @@ enum Fixtures {
         )
     }
 
+    static let myWishesJSON = """
+        {
+          "locked": false,
+          "wishes": [
+            {
+              "id": "w2",
+              "universityId": "u2",
+              "rank": 2,
+              "createdAt": "2026-11-20T10:00:00.000Z",
+              "university": {
+                "id": "u2",
+                "name": "University of Toronto",
+                "city": "Toronto",
+                "country": "Canada",
+                "continent": "NORTH_AMERICA",
+                "minGpa": 3.4,
+                "requiredEnglishLevelType": "IELTS",
+                "requiredEnglishLevelScore": null
+              }
+            },
+            {
+              "id": "w1",
+              "universityId": "u1",
+              "rank": 1,
+              "createdAt": "2026-11-20T10:00:00.000Z",
+              "university": {
+                "id": "u1",
+                "name": "Universidade de São Paulo",
+                "city": "São Paulo",
+                "country": "Brazil",
+                "continent": "SOUTH_AMERICA",
+                "minGpa": 3.2,
+                "requiredEnglishLevelType": "TOEIC",
+                "requiredEnglishLevelScore": 785
+              }
+            }
+          ]
+        }
+        """
+
+    static func summary(id: String, name: String) -> UniversitySummary {
+        UniversitySummary(
+            id: id, name: name, city: "Lyon", country: "France", continent: .europe, minGpa: 3,
+            requiredEnglishLevelType: .toeic, requiredEnglishLevelScore: 785)
+    }
+
+    static func myWishes(ids: [String], shuffled: Bool = false) -> MyWishes {
+        let wishes = ids.enumerated().map { offset, id in
+            Wish(
+                id: "w-\(id)", universityId: id, rank: offset + 1, university: summary(id: id, name: "Université \(id)")
+            )
+        }
+        return MyWishes(locked: false, wishes: shuffled ? wishes.reversed() : wishes)
+    }
+
     static let student = SessionUser(id: "u1", email: "student1@eccsys.com", name: "Student 1", role: .student)
 
     static func temporaryDirectory() -> URL {
