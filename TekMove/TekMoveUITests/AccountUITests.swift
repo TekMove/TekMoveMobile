@@ -94,4 +94,28 @@ final class AccountUITests: XCTestCase {
             app.buttons["Annuler"].tap()
         }
     }
+
+    @MainActor
+    func testOpensTheResultAndPassesTheAccessibilityAudit() throws {
+        let app = try UITestLaunch.liveApp()
+        let password = UITestLaunch.livePassword
+        try XCTSkipIf(password.isEmpty, "Définissez TEKMOVE_UITEST_PASSWORD (mot de passe de student1).")
+        app.launch()
+        app.openTab("Mon espace")
+        let email = app.textFields["login.email"]
+        XCTAssertTrue(email.waitForExistence(timeout: 30))
+        email.tap()
+        email.typeText("student1@eccsys.com")
+        let field = app.secureTextFields["login.password"]
+        field.tap()
+        field.typeText(password)
+        app.buttons["login.submit"].tap()
+        let link = app.buttons["profile.assignment"]
+        XCTAssertTrue(link.waitForExistence(timeout: 20))
+        link.tap()
+        let titles = ["Votre affectation", "Aucune affectation", "Les résultats ne sont pas encore publiés"]
+        let heading = app.staticTexts.matching(NSPredicate(format: "label IN %@", titles)).firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: 20))
+        try auditCurrentScreen(of: app)
+    }
 }

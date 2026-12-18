@@ -5,6 +5,7 @@ struct TekMoveApp: App {
     @State private var catalog: CatalogStore
     @State private var session: SessionStore
     @State private var wishes: WishesStore
+    @State private var assignment: AssignmentStore
 
     init() {
         FontRegistrar.registerBundledFonts()
@@ -18,6 +19,7 @@ struct TekMoveApp: App {
         _catalog = State(initialValue: CatalogStore(fetcher: client, cache: cache))
         _session = State(initialValue: SessionStore(service: client))
         _wishes = State(initialValue: WishesStore(service: client))
+        _assignment = State(initialValue: AssignmentStore(service: client))
     }
 
     var body: some Scene {
@@ -26,6 +28,7 @@ struct TekMoveApp: App {
                 .environment(catalog)
                 .environment(session)
                 .environment(wishes)
+                .environment(assignment)
         }
     }
 }

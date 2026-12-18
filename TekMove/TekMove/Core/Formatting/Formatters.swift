@@ -18,6 +18,12 @@ nonisolated enum Formatters {
         return date.formatted(style)
     }
 
+    static func longDateTime(_ date: Date, timeZone: TimeZone = .current) -> String {
+        var style = Date.FormatStyle(date: .long, time: .shortened).locale(locale)
+        style.timeZone = timeZone
+        return date.formatted(style)
+    }
+
     static func accessedDate(_ text: String) -> String {
         let day = Date.ParseStrategy(
             format: "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits)",
