@@ -65,4 +65,33 @@ final class AccountUITests: XCTestCase {
         app.buttons["profile.logout"].tap()
         XCTAssertTrue(app.buttons["login.submit"].waitForExistence(timeout: 20))
     }
+
+    @MainActor
+    func testOpensTheWishesAndPassesTheAccessibilityAudit() throws {
+        let app = try UITestLaunch.liveApp()
+        let password = UITestLaunch.livePassword
+        try XCTSkipIf(password.isEmpty, "Définissez TEKMOVE_UITEST_PASSWORD (mot de passe de student1).")
+        app.launch()
+        app.openTab("Mon espace")
+        let email = app.textFields["login.email"]
+        XCTAssertTrue(email.waitForExistence(timeout: 30))
+        email.tap()
+        email.typeText("student1@eccsys.com")
+        let field = app.secureTextFields["login.password"]
+        field.tap()
+        field.typeText(password)
+        app.buttons["login.submit"].tap()
+        let link = app.buttons["profile.wishes"]
+        XCTAssertTrue(link.waitForExistence(timeout: 20))
+        link.tap()
+        XCTAssertTrue(app.staticTexts["Vœu 1"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["Vœu 5"].exists)
+        try auditCurrentScreen(of: app)
+        if app.buttons["wishes.pick.1"].exists {
+            app.buttons["wishes.pick.1"].tap()
+            XCTAssertTrue(app.navigationBars["Vœu 1"].waitForExistence(timeout: 10))
+            try auditCurrentScreen(of: app)
+            app.buttons["Annuler"].tap()
+        }
+    }
 }

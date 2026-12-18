@@ -37,6 +37,11 @@ final class APIClient {
         return try decode(data, path: path)
     }
 
+    func put<Body: Encodable, Response: Decodable>(_ path: String, body: Body) async throws -> Response {
+        let data = try await perform(method: "PUT", path: path, body: try encoder.encode(body))
+        return try decode(data, path: path)
+    }
+
     func post(_ path: String) async throws {
         _ = try await perform(method: "POST", path: path, body: nil)
     }
