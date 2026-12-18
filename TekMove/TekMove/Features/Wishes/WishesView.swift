@@ -25,7 +25,6 @@ struct WishesView: View {
         .task { await wishes.load() }
         .onChange(of: wishes.phase) { _, phase in
             if case .failed(let error) = phase, error.status == 401 {
-                wishes.reset()
                 Task { await session.logout() }
             }
         }
@@ -132,6 +131,7 @@ private struct WishSlot: View {
     let onPick: () -> Void
     let onRemove: () -> Void
     let onMove: (Int) -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Card {
@@ -167,33 +167,31 @@ private struct WishSlot: View {
     }
 
     private var actions: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { buttons }
-            VStack(alignment: .leading, spacing: 8) { buttons }
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return VStack(spacing: 8) {
+            layout {
+                Button(choice == nil ? "Choisir" : "Changer", action: onPick)
+                    .accessibilityLabel(choice == nil ? "Choisir le vœu \(index + 1)" : "Changer le vœu \(index + 1)")
+                    .accessibilityIdentifier("wishes.pick.\(index + 1)")
+                if choice != nil {
+                    Button("Retirer", action: onRemove)
+                        .accessibilityLabel("Retirer le vœu \(index + 1)")
+                }
+            }
+            layout {
+                if index > 0 {
+                    Button("Monter") { onMove(-1) }
+                        .accessibilityLabel("Monter le vœu \(index + 1) au rang \(index)")
+                }
+                if index < WishesStore.wishCount - 1 {
+                    Button("Descendre") { onMove(1) }
+                        .accessibilityLabel("Descendre le vœu \(index + 1) au rang \(index + 2)")
+                }
+            }
         }
+        .buttonStyle(.secondary)
         .padding(.top, 4)
-    }
-
-    @ViewBuilder
-    private var buttons: some View {
-        Button(choice == nil ? "Choisir" : "Changer", action: onPick)
-            .buttonStyle(.secondary)
-            .accessibilityLabel(choice == nil ? "Choisir le vœu \(index + 1)" : "Changer le vœu \(index + 1)")
-            .accessibilityIdentifier("wishes.pick.\(index + 1)")
-        if index > 0 {
-            Button("Monter") { onMove(-1) }
-                .buttonStyle(.secondary)
-                .accessibilityLabel("Monter le vœu \(index + 1) au rang \(index)")
-        }
-        if index < WishesStore.wishCount - 1 {
-            Button("Descendre") { onMove(1) }
-                .buttonStyle(.secondary)
-                .accessibilityLabel("Descendre le vœu \(index + 1) au rang \(index + 2)")
-        }
-        if choice != nil {
-            Button("Retirer", action: onRemove)
-                .buttonStyle(.secondary)
-                .accessibilityLabel("Retirer le vœu \(index + 1)")
-        }
     }
 }
