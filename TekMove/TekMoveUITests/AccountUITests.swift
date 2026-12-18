@@ -13,8 +13,9 @@ final class AccountUITests: XCTestCase {
         let submit = app.buttons["login.submit"]
         XCTAssertTrue(submit.waitForExistence(timeout: 20))
         submit.tap()
-        XCTAssertTrue(app.staticTexts["Saisissez votre adresse e-mail, par exemple student1@eccsys.com."].exists)
-        XCTAssertTrue(app.staticTexts["Saisissez votre mot de passe."].exists)
+        let emailError = app.staticTexts["Saisissez votre adresse e-mail, par exemple student1@eccsys.com."]
+        XCTAssertTrue(emailError.waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["Saisissez votre mot de passe."].waitForExistence(timeout: 20))
     }
 
     @MainActor

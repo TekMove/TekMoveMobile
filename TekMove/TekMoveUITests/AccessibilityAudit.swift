@@ -2,7 +2,9 @@ import XCTest
 
 extension XCTestCase {
     @MainActor
-    func auditCurrentScreen(of app: XCUIApplication, toleratesUnnamedContrastUnderTabBar: Bool = false) throws {
+    func auditCurrentScreen(
+        of app: XCUIApplication, toleratesUnnamedContrastUnderTabBar: Bool = false, showsMap: Bool = false
+    ) throws {
         let tabBar = app.tabBars.firstMatch
         let fadeZone = tabBar.exists ? tabBar.frame.insetBy(dx: 0, dy: -24).offsetBy(dx: 0, dy: -24) : .null
         var report: [String] = []
@@ -25,6 +27,9 @@ extension XCTestCase {
             } else if issue.auditType == .contrast, element == nil, toleratesUnnamedContrastUnderTabBar {
                 ignored = true
                 reason = "ignoré, texte d’une ligne partiellement masquée par la barre d’onglets"
+            } else if issue.auditType == .hitRegion, element == nil, showsMap {
+                ignored = true
+                reason = "ignoré, lien légal affiché par Apple Plans"
             } else {
                 ignored = false
                 reason = "à corriger"

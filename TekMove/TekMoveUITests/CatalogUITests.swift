@@ -56,6 +56,40 @@ final class CatalogUITests: XCTestCase {
     }
 
     @MainActor
+    func testOpensADestinationFromTheMap() throws {
+        let app = try UITestLaunch.liveApp()
+        app.launch()
+        let mapMode = app.buttons["catalog.mode.map"]
+        XCTAssertTrue(mapMode.waitForExistence(timeout: 30))
+        mapMode.tap()
+        let cluster = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Groupe de'")).firstMatch
+        XCTAssertTrue(cluster.waitForExistence(timeout: 20))
+        try auditCurrentScreen(of: app, showsMap: true)
+
+        let search = app.textFields["catalog.search"]
+        search.tap()
+        search.typeText("dakar\n")
+        let pin = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Dakar, Sénégal'")).firstMatch
+        XCTAssertTrue(pin.waitForExistence(timeout: 10))
+        waitUntilStill(pin)
+        pin.tap()
+        let card = app.buttons["map.card"]
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        try auditCurrentScreen(of: app, showsMap: true)
+        card.tap()
+        XCTAssertTrue(app.staticTexts["Conditions d’accès, Données fictives"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    private func waitUntilStill(_ element: XCUIElement) {
+        var frame = CGRect.null
+        for _ in 0..<10 where element.frame != frame {
+            frame = element.frame
+            RunLoop.current.run(until: .now + 0.7)
+        }
+    }
+
+    @MainActor
     private func resultCount(in app: XCUIApplication) -> XCUIElement {
         app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ destinations?'")).firstMatch
     }

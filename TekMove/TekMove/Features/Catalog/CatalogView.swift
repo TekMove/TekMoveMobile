@@ -5,12 +5,16 @@ struct CatalogView: View {
     @State private var filters = DestinationFilters()
     @State private var showsFilters = false
     @State private var path: [University] = []
+    @State private var mode = CatalogMode.list
+    @State private var mapSelection: University?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         NavigationStack(path: $path) {
             content
                 .background(Palette.background)
                 .navigationTitle("Destinations")
+                .navigationBarTitleDisplayMode(mode == .map ? .inline : .large)
                 .navigationDestination(for: University.self) { university in
                     DestinationDetailView(university: university)
                 }
@@ -23,8 +27,9 @@ struct CatalogView: View {
                     }
                 }
                 .onChange(of: filters) {
-                    let count = filters.apply(to: store.universities).count
-                    AccessibilityNotification.Announcement(Self.resultLabel(count)).post()
+                    let results = filters.apply(to: store.universities)
+                    if let mapSelection, !results.contains(mapSelection) { self.mapSelection = nil }
+                    AccessibilityNotification.Announcement(Self.resultLabel(results.count)).post()
                 }
         }
     }
@@ -48,8 +53,10 @@ struct CatalogView: View {
             } else {
                 LoadingStateView(label: "Chargement des destinations…")
             }
-        } else {
+        } else if mode == .list {
             list
+        } else {
+            map
         }
     }
 
@@ -57,22 +64,12 @@ struct CatalogView: View {
         let results = filters.apply(to: store.universities)
         return List {
             Section {
+                CatalogModePicker(mode: $mode)
+                    .listRowSeparator(.hidden)
                 SearchField(text: $filters.search)
                     .listRowSeparator(.hidden)
-                Button {
-                    showsFilters = true
-                } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "line.3.horizontal.decrease")
-                            .accessibilityHidden(true)
-                        Text(filtersButtonTitle)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .buttonStyle(.secondary)
-                .accessibilityHint("Filtrer par continent, pays, langue, niveau d’anglais ou coût de la vie.")
-                .accessibilityIdentifier("catalog.filters")
-                .listRowSeparator(.hidden)
+                filtersButton
+                    .listRowSeparator(.hidden)
                 FictiveNotice()
                     .listRowSeparator(.hidden)
                 if store.isShowingCachedData, let savedAt = store.savedAt {
@@ -106,12 +103,137 @@ struct CatalogView: View {
         .refreshable { await store.load() }
     }
 
+    private var filtersButton: some View {
+        Button {
+            showsFilters = true
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "line.3.horizontal.decrease")
+                    .accessibilityHidden(true)
+                Text(filtersButtonTitle)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .buttonStyle(.secondary)
+        .accessibilityHint("Filtrer par continent, pays, langue, niveau d’anglais ou coût de la vie.")
+        .accessibilityIdentifier("catalog.filters")
+    }
+
+    @ViewBuilder
+    private var map: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            ScrollView {
+                VStack(spacing: 0) {
+                    mapHeader
+                    destinationsMap
+                }
+            }
+            .scrollEdgeEffectHidden(true, for: .bottom)
+        } else {
+            VStack(spacing: 0) {
+                mapHeader
+                destinationsMap
+            }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
+        }
+    }
+
+    private var destinationsMap: some View {
+        DestinationsMap(
+            universities: filters.apply(to: store.universities),
+            showsEverything: filters.activeCount == 0,
+            selection: $mapSelection
+        ) { university in
+            path.append(university)
+        }
+    }
+
+    private var mapHeader: some View {
+        let count = filters.apply(to: store.universities).count
+        return VStack(alignment: .leading, spacing: 10) {
+            CatalogModePicker(mode: $mode)
+            SearchField(text: $filters.search)
+            filtersButton
+            if store.isShowingCachedData, let savedAt = store.savedAt {
+                OfflineBanner(savedAt: savedAt)
+            }
+            if count == 0 {
+                EmptyResults { filters = DestinationFilters() }
+            } else {
+                Text("\(Self.resultLabel(count)) · partenariats fictifs")
+                    .font(AppFont.footnote)
+                    .foregroundStyle(Palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+    }
+
     static func resultLabel(_ count: Int) -> String {
         switch count {
         case 0: "Aucune destination"
         case 1: "1 destination"
         default: "\(count) destinations"
         }
+    }
+}
+
+private enum CatalogMode: CaseIterable {
+    case list
+    case map
+
+    var title: String {
+        switch self {
+        case .list: "Liste"
+        case .map: "Carte"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .list: "list.bullet"
+        case .map: "map"
+        }
+    }
+}
+
+private struct CatalogModePicker: View {
+    @Binding var mode: CatalogMode
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(CatalogMode.allCases, id: \.self) { option in
+                let isSelected = option == mode
+                Button {
+                    mode = option
+                } label: {
+                    HStack(spacing: 8) {
+                        if !dynamicTypeSize.isAccessibilitySize {
+                            Image(systemName: option.systemImage)
+                                .accessibilityHidden(true)
+                        }
+                        Text(option.title)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(AppFont.headline)
+                    .foregroundStyle(isSelected ? Palette.onNavy : Palette.navy)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(isSelected ? Palette.navy : Palette.surface, in: RoundedRectangle(cornerRadius: 8))
+                    .contentShape(RoundedRectangle(cornerRadius: 8))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(option.title)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityIdentifier("catalog.mode.\(option)")
+            }
+        }
+        .padding(4)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Affichage des destinations")
     }
 }
 
