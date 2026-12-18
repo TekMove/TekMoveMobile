@@ -7,6 +7,8 @@ enum AppTab: Hashable {
 
 struct RootView: View {
     @Environment(SessionStore.self) private var session
+    @Environment(WishesStore.self) private var wishes
+    @Environment(AssignmentStore.self) private var assignment
     @State private var selection = AppTab.destinations
 
     var body: some View {
@@ -23,5 +25,9 @@ struct RootView: View {
         .foregroundStyle(Palette.text)
         .preferredColorScheme(.light)
         .task { await session.restore() }
+        .onChange(of: session.user) {
+            wishes.reset()
+            assignment.reset()
+        }
     }
 }

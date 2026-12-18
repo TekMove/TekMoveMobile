@@ -3,7 +3,6 @@ import SwiftUI
 struct ProfileView: View {
     let user: SessionUser
     @Environment(SessionStore.self) private var session
-    @Environment(WishesStore.self) private var wishes
     @State private var profile: StudentProfile?
     @State private var error: APIError?
 
@@ -30,39 +29,17 @@ struct ProfileView: View {
 
                 VStack(alignment: .leading, spacing: 12) {
                     SectionHeading(title: "Ma candidature")
-                    NavigationLink {
+                    ProfileLink(title: "Mes vœux", detail: "Classez 5 universités par ordre de préférence.") {
                         WishesView()
-                    } label: {
-                        HStack(spacing: 12) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Mes vœux")
-                                    .font(AppFont.headline)
-                                    .foregroundStyle(Palette.navy)
-                                Text("Classez 5 universités par ordre de préférence.")
-                                    .font(AppFont.subheadline)
-                                    .foregroundStyle(Palette.textSecondary)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            Image(systemName: "chevron.right")
-                                .font(.body.weight(.semibold))
-                                .foregroundStyle(Palette.textSecondary)
-                                .accessibilityHidden(true)
-                        }
-                        .padding(16)
-                        .background(Palette.background, in: RoundedRectangle(cornerRadius: 12))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.borderDecorative, lineWidth: 1)
-                        )
-                        .contentShape(Rectangle())
                     }
                     .accessibilityIdentifier("profile.wishes")
-                    Text("Votre résultat d’affectation est consultable sur le site web.")
-                        .font(AppFont.body)
-                        .foregroundStyle(Palette.text)
+                    ProfileLink(title: "Mon résultat", detail: "Votre affectation, expliquée vœu par vœu.") {
+                        AssignmentView()
+                    }
+                    .accessibilityIdentifier("profile.assignment")
                 }
 
                 Button("Se déconnecter") {
-                    wishes.reset()
                     Task { await session.logout() }
                 }
                 .buttonStyle(.secondary)
@@ -104,6 +81,37 @@ struct ProfileView: View {
             error = nil
         } catch {
             self.error = error
+        }
+    }
+}
+
+private struct ProfileLink<Destination: View>: View {
+    let title: String
+    let detail: String
+    @ViewBuilder let destination: () -> Destination
+
+    var body: some View {
+        NavigationLink(destination: destination) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(AppFont.headline)
+                        .foregroundStyle(Palette.navy)
+                    Text(detail)
+                        .font(AppFont.subheadline)
+                        .foregroundStyle(Palette.textSecondary)
+                        .multilineTextAlignment(.leading)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Palette.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(16)
+            .background(Palette.background, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.borderDecorative, lineWidth: 1))
+            .contentShape(Rectangle())
         }
     }
 }
